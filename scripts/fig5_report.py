@@ -147,6 +147,7 @@ def fig5(output: Path) -> None:
     ladder_figure(output)
 
 
+TOP_MARGIN = 1.5
 HB = 0.0                        # no panel (b): the checker ladder is its own figure (ladder_figure)
 
 
@@ -168,9 +169,7 @@ def draw(output, F, claims, imgs, rule, where, HA) -> float:
         text(6.0, y, s.upper(), size=HEAD, colour=st.NAVY, weight="bold")
         return y - line_h(HEAD) - 1.6
 
-    fig.text(0.004, 0.998, "A report PRISM wrote for a held-out scan (MU-Glioma-Post)", fontsize=7, weight="bold",
-             ha="left", va="top", color=st.INK)
-    top = H - 6.0
+    top = H - TOP_MARGIN                                     # no in-figure title (PI 2026-11-29)
 
     # ---------------------------------------------------------------- header: scan, comparison, flags
     y = top - 3.0
@@ -349,7 +348,7 @@ def draw(output, F, claims, imgs, rule, where, HA) -> float:
     lim = wrap("Limitations (fixed text): " + LIMITATIONS_V3_1, 6.8, W - 12.0)
     text(6.0, y, "\n".join(lim), size=6.8, colour=st.MUTED, style="italic")
     y -= len(lim) * line_h(6.8) + 2.0
-    used = top - y + 6.0                                     # height panel (a) needs
+    used = top - y + TOP_MARGIN                              # height panel (a) needs
     if output is None:
         plt.close(fig)
         return used

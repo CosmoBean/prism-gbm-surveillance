@@ -136,7 +136,9 @@ T_HEAD, T_STAGE, T_TITLE, T_BODY, T_NOTE = 9.5, 8.5, 8.0, 7.5, 7.0   # points; n
 class Canvas:
     """One panel, one axes in millimetres, with the primitives and Tak-style icons used by every panel."""
 
-    def __init__(self, h: float):
+    def __init__(self, h: float, crop: float = 0.0):
+        # crop: millimetres cut from the top, where the panel heading used to sit (PI 2026-11-29: no in-figure titles)
+        h = h - crop
         self.W, self.H = W, h
         self.fig = plt.figure(figsize=(W * MM, h * MM))
         self.ax = self.fig.add_axes([0, 0, 1, 1])
@@ -172,9 +174,6 @@ class Canvas:
     def chevron(self, x, y, s=3.0, colour=BLACK, lw=1.2):
         self.line([x, x + s * 0.7, x], [y + s, y, y - s], colour, lw)
 
-    def header(self, heading):
-        # each panel is now its own figure (PI 2026-11-27), so the panel letters are gone
-        self.ax.text(0.5, self.H - 0.9, heading, fontsize=T_HEAD, weight="bold", ha="left", va="top", color=st.INK)
 
     def stage(self, x0, x1, y, number, name):
         """A numbered stage heading over a hairline (panel c)."""
@@ -355,12 +354,12 @@ def swin_glyph(c: Canvas, x, y, colour, w=15.0, h=8.0):
 
 # ==================================================================== (a) one patient's follow-up
 HA = 70.0
+CROP_A, CROP_B, CROP_C, CROP_D = 5.0, 6.0, 7.0, 8.0   # heading bands removed (PI 2026-11-29)
 
 
 def panel_a(scans) -> Canvas:
-    c = Canvas(HA)
+    c = Canvas(HA, CROP_A)
     top = HA
-    c.header("MU-Glioma-Post: one patient's follow-up after radiotherapy")
     n = len(scans)
     iw, gap, ix0 = 22.0, 5.0, 28.0
     xs = [ix0 + k * (iw + gap) for k in range(n)]
@@ -421,9 +420,8 @@ CHAINS = [("nnU-Net", ["conv 3³", "norm", "LReLU"], False, "twice per stage"),
 
 def panel_b(seq) -> Canvas:
     from matplotlib.colors import to_rgb
-    c = Canvas(HB)
+    c = Canvas(HB, CROP_B)
     top = HB
-    c.header("PRISM's segmenter: the BraTS 2024 post-treatment ensemble, applied to every scan")
     rows = [top - 25.0, top - 39.0, top - 53.0]           # three architectures
     base = rows[1]
     # ---- inputs: the four sequences stacked along a diagonal
@@ -517,9 +515,8 @@ COLS = [(1.0, 51.0), (55.0, 104.0), (108.0, 158.0)]
 
 
 def panel_c(scans) -> Canvas:
-    c = Canvas(HC)
+    c = Canvas(HC, CROP_C)
     top = HC
-    c.header("PRISM at one follow-up scan, in six stages")
     # two rows of three stages; three lanes per row: imaging, combined, clinical history
     r1, r2 = top - 10.5, top - 78.0
     lane = lambda r: (r - 12.5, r - 30.0, r - 47.5)
@@ -664,9 +661,8 @@ HD = 44.0
 
 
 def panel_d() -> Canvas:
-    c = Canvas(HD)
+    c = Canvas(HD, CROP_D)
     top = HD
-    c.header("Evaluation")
     y = top - 17.0
     c.database(6.0, y + 1.0, 8.0, 11.0)
     c.text(0.8, y - 6.6, "MU-Glioma-\nPost", size=T_NOTE, weight="bold")
