@@ -17,7 +17,7 @@
 \title{\papertitle}
 
 \author{
-\name{Sri Datta Ganesh Bandreddi\textsuperscript{a}\thanks{CONTACT Sri Datta Ganesh Bandreddi. Email: sbandred@andrew.cmu.edu; ORCID: 0009-0004-3617-6734}
+\name{Sri Datta Ganesh Bandreddi\textsuperscript{a}\thanks{CONTACT Sri Datta Ganesh Bandreddi. Email: sridatta.bandreddi@gmail.com; ORCID: 0009-0004-3617-6734}
   and Yongjie Jessica Zhang\textsuperscript{b,a}}
 \affil{\textsuperscript{a}Department of Biomedical Engineering, Carnegie Mellon University, Pittsburgh, PA, USA\\
 \textsuperscript{b}Department of Mechanical Engineering, Carnegie Mellon University, Pittsburgh, PA, USA}
@@ -288,7 +288,7 @@ Scan without progression & Followed by at least 120 days without progression & S
 \figslot{fig_cohorts.pdf}{0.50\textheight}{For MU, LUMIERE and UCSF, the time of each evaluation scan and the interval
 since the previous scan, by label.}
 \vspace{-10mm}
-\caption{\textbf{When the evaluation scans were taken.} One panel per cohort, headed by its evaluation scans,
+\caption{\textbf{Scan timing by cohort and outcome.} One panel per cohort, headed by its evaluation scans,
 patients and share of progression scans. Left, the time of each scan, split by label: at MU-Glioma-Post in weeks
 after the end of radiotherapy, with the first 12 weeks shaded; at LUMIERE, which records no radiotherapy dates, in
 weeks after surgery; and at UCSF-ALPTDG, which records no end of radiotherapy, in weeks after the first surgery.
@@ -673,11 +673,11 @@ masks. On the supplied masks it reached 0.58 (0.50--0.66), below the imaging mod
 (0.02--0.23) and below both enhancing volume alone (0.62 on the same masks) and the time-and-enhancement model. With Swin UNETR masks, the radiomics model reached 0.53, below the imaging model on the same masks by
 0.10 (0.01--0.19).
 
-Table~\ref{tab:lit} sets PRISM beside earlier models (exploratory). On the held-out set of the published radiomics study \citep{christodoulou2026}, PRISM's combined model reached 0.85
-on the set's 13 grade 4 patients (29 evaluation scans), above the 0.80 that study reported with its own label and the
-0.59 of its model rerun on PRISM's label and the supplied masks. Single sets this small vary widely: over 100 random
-held-out sets of 18 patients, PRISM's combined model averaged 0.84, and our earlier re-implementation of the radiomics
-model 0.63.
+Table~\ref{tab:lit} sets PRISM beside earlier models (exploratory). On the held-out set of the published radiomics study \citep{christodoulou2026}, PRISM's combined model reached an
+AUC of 0.85 on the set's 13 grade 4 patients (29 evaluation scans). That study reported 0.80 for its own model with its
+own label; rerun with its authors' code on PRISM's label and the supplied masks, the same model reached 0.59. Because
+an AUC from so few patients depends on which patients are drawn, we repeated this design on 100 random held-out sets
+of 18 patients: PRISM's combined model averaged 0.84 and our earlier re-implementation of the radiomics model 0.63.
 
 Without retraining, the combined model was close to earlier models tested at another institution, with 0.79 at LUMIERE
 and 0.81 at UCSF-ALPTDG against a pooled 0.81 for separating true progression from pseudoprogression
@@ -1018,10 +1018,14 @@ small groups of scans, and a wider test of the report checks.
 
 \subsection*{Conclusion and Future Work}
 
-We built PRISM so that a reader can see, at each follow-up scan, what its score rests on. Keeping the scores separate,
-and splitting each into the parts from its inputs, showed how much of the combined score came from the treatment dates
-and how much from the images. A PRISM report places the imaging score beside the
-clinical-history score, states how certain each is, and lets every number in it be traced to the scan's record.
+We presented PRISM, a system for glioma follow-up MRI that runs on one local computer, keeps an imaging score and a
+clinical-history score side by side with a conformal set for each, and writes a report whose every number is checked
+against the scan's record. With the winning BraTS 2024 post-treatment segmenter, it reached an AUC of 0.82 at its
+development centre and, without retraining, 0.79 and 0.81 at two other centres, close to earlier models tested at
+another institution. Its combined score rested in near-equal parts on the treatment dates and on the images. Future
+work includes a reader study in which neuroradiologists judge the reports against the scans, more diverse scans from
+further cohorts to expand and improve the system and to fill its small groups of scans, and a wider test of the
+report checks.
 
 \section*{Acknowledgements}
 We thank the teams that created and shared the MU-Glioma-Post, LUMIERE and UCSF-ALPTDG datasets, and the patients
