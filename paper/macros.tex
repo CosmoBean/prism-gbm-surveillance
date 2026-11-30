@@ -147,3 +147,13 @@
 \newcommand{\runningtitle}{PRISM for glioma follow-up MRI}
 \newcommand{\papertitle}{PRISM: Progression Reading with Independent Scores and Measurements for Glioma Follow-up MRI}
 \fancyhead[R]{\footnotesize\color{gray}\runningtitle}
+
+% ---------------------------------------------------------------- float placement
+% Let large figures sit on text pages so each float can appear on the page of its first mention
+% (PI 2026-11-29: no figure or table cited before it is shown).
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
