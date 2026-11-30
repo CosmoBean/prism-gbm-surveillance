@@ -47,12 +47,11 @@ glioma surveillance, brain tumour segmentation, large language models, conformal
 \section{Introduction}\label{sec:1}
 
 In the United States, gliomas make up about a quarter of all primary brain and other central nervous system tumours, and glioblastoma
-alone about half of the malignant ones \citep{ostrom2023}. Even with surgery, radiotherapy and temozolomide, median survival is about 15 months
+alone about half of the malignant ones \citep{ostrom2023}. In glioblastoma, even with surgery, radiotherapy and temozolomide, median survival is about 15 months
 \citep{stupp2005}. After treatment, patients are followed with MRI every few months, and each scan feeds a decision:
 continue treatment, scan again sooner, or change treatment \citep{weller2021}.
 
-Reading these scans is hard because treatment can look like progression. Pseudoprogression follows chemoradiotherapy
-in 20--30\% of patients \citep{wen2010}. It occurs more often when the promoter of the $O^6$-methylguanine-DNA methyltransferase (MGMT) gene is methylated \citep{brandes2008}.
+Reading these scans is hard because treatment can look like progression. Pseudoprogression follows chemoradiotherapy in 20--30\% of patients with newly diagnosed glioblastoma \citep{wen2010}. It occurs more often when the promoter of the $O^6$-methylguanine-DNA methyltransferase (MGMT) gene is methylated \citep{brandes2008}.
 In one cohort, half of the patients whose first scan after radiotherapy looked progressive had pseudoprogression
 \citep{taal2008}. Clinicians therefore read each scan against the time since treatment \citep{weller2021}. The Response Assessment in Neuro-Oncology (RANO) 2.0 criteria ask for a repeat scan or histology before progression is called within 12 weeks of radiotherapy \citep{wen2023}.
 
@@ -75,13 +74,13 @@ set of 30 patients (AUC 0.80) \citep{christodoulou2026,christodoulou2026code}.
 
 A single AUC does not show what drives a model's predictions. Models learn shortcuts: signals that predict the label
 but are not what the reader cares about \citep{geirhos2020,zech2018,badgeley2019}. In this setting, a model of
-clinical data alone matched one using MRI alone on an external test set of 20 patients \citep{gomaa2025}. The interval between scans
+clinical and radiotherapy data alone did at least as well as one using MRI alone on an external test set of 20 patients \citep{gomaa2025}. The interval between scans
 affected a model built on the RANO rules \citep{tarek2026}. The useful measure is what a model adds beyond what a
 clinician already knows \citep{pencina2008,beaulieujones2021}. In chest radiographs, saliency maps drawn after the fact localise abnormalities poorly \citep{arun2021,saporta2022} and can be insensitive to the model's own weights
 \citep{arun2021}. A model that is
 interpretable by design is therefore preferable \citep{rudin2019}.
 
-The image measurements themselves depend on how the tumour is outlined. After surgery and radiotherapy the scan contains a resection cavity and treatment changes, which make segmentation \citep{pawar2019} harder, and the Brain Tumor Segmentation (BraTS) 2024 challenge was set up for this setting \citep{deverdier2024}. Experts disagree about the quality of the same glioma segmentation, and
+The image measurements themselves depend on how the tumour is outlined \citep{pawar2019}. After surgery and radiotherapy the scan contains a resection cavity and treatment changes, which make segmentation harder \citep{hoebel2024}, and the Brain Tumor Segmentation (BraTS) 2024 challenge was set up for this setting \citep{deverdier2024}. Experts disagree about the quality of the same glioma segmentation, and
 their own outlines of the same tumour overlap only in part \citep{hoebel2024}. Measured volumes therefore depend on
 whose outlines are used.
 
@@ -130,10 +129,10 @@ PRISM & Progression at each follow-up scan & Yes & Yes & Yes & 2 cohorts & Yes &
 \citet{jang2018} & Pseudoprogression or progression & Compared only & n/r & No & 1 cohort & No & n/a & n/r \\
 \citet{kim2019} & Pseudoprogression within 12 weeks, with diffusion and perfusion & No & n/r & No & 1 cohort & No & n/a & n/r \\
 \citet{tarek2026} & RANO category per scan pair, LUMIERE & No & n/r & Yes & None & No & n/a & n/r \\
-\citet{siakallis2026} & RANO 2.0 category from masks and rules, LUMIERE & No & No & Yes & n/a & No & n/a & n/r \\
+\citet{siakallis2026} & RANO 2.0 category from masks and rules, LUMIERE & No & No & Yes & 1 cohort & No & n/a & n/r \\
 \citet{jabal2026} & BT-RADS category per examination & No & n/r & Yes & None & No & n/a & Yes \\
 \citet{herasrivera2026} & Report before surgery & n/a & n/a & n/a & n/a & Yes & No & Yes \\
-\citet{valerio2025} & Report from segmentations & n/a & n/a & n/a & n/a & Yes & No & Yes \\
+\citet{valerio2025} & Report from segmentations & n/a & n/a & n/a & n/a & Yes & No & n/r \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
@@ -165,7 +164,7 @@ held-out set, PRISM reached 0.85, and the published model, rerun with its author
 one small held-out set gives an unstable AUC, we also repeated this design on 100 random held-out sets, where PRISM averaged 0.84 and reached up to 1.00.
 \item External validation is performed without retraining. We fitted the models once, on 181 scans from 92 patients in
 MU-Glioma-Post, and applied them unchanged to 178 scans from 79 patients in LUMIERE and 69 scans from 69 patients in
-UCSF-ALPTDG. These scores used PRISM's segmenter, with the supplied masks as a reference. The combined model reached 0.79 at LUMIERE and 0.81 at UCSF-ALPTDG, the same as the pooled AUC of 0.81 for earlier models separating true progression from pseudoprogression
+UCSF-ALPTDG. These scores used PRISM's segmenter, with the supplied masks as a reference. The combined model reached 0.79 at LUMIERE and 0.81 at UCSF-ALPTDG, close to the pooled AUC of 0.81 for earlier models separating true progression from pseudoprogression
 at another institution \citep{zhang2026meta}. Trained at UCSF-ALPTDG itself, it reached
 0.87, close to the pooled 0.91 of earlier models tested where they were developed.
 \item Report is generated with deterministic verification. The language model writes the report only from a structured record that holds each value with its source. A rule-based
@@ -287,8 +286,7 @@ The task was to distinguish the scan at which progression was documented from sc
 records progression differently, so the label follows each cohort's own data (Table~\ref{tab:eval}). At
 MU-Glioma-Post and UCSF-ALPTDG, a scan without progression must be followed by at least 120 days without progression.
 LUMIERE gives an expert rating for almost every scan (616 of its 638 study dates)
-\citep{suter2022}, and UCSF-ALPTDG supplies two consecutive scans per patient \citep{fields2024}, of which only the second is
-labelled. Because the labels differ, PRISM's models are compared with each other only within a cohort.
+\citep{suter2022}, and UCSF-ALPTDG supplies two consecutive scans per patient \citep{fields2024}; PRISM labels only the second. Because the labels differ, PRISM's models are compared with each other only within a cohort.
 
 % Drawn by scripts/fig_cohorts.py from the system records and the supplied dates (after Tak et al. 2025, Figure 2).
 \begin{figure}[H]
@@ -952,14 +950,14 @@ on the same cohort. On the same patients, label and folds, with the supplied mas
 0.71 against 0.58 for that model (Section~\ref{sec:3.1}). PRISM's models also
 kept their ranking at two hospitals whose scans they had never seen, without retraining. Most models in this field are built on the image alone and tested only within the cohort they were developed on
 \citep{booth2022}.
-On the grade 4 patients of that study's held-out set, PRISM's combined model reached 0.85, against 0.80 reported for
+On the grade 4 patients of the held-out set of \citet{christodoulou2026}, PRISM's combined model reached 0.85, against 0.80 reported for
 the radiomics model with its own label and 0.59 when it was rerun on ours (Section~\ref{sec:3.1}; exploratory). PRISM was evaluated by repeated cross validation and at two external centres.
 
 But a good AUC does not say why a model ranks scans well, so PRISM breaks the score down. The imaging and
 clinical-history scores are computed separately, and each score splits into the parts that come from each group of
 inputs. The reader can therefore see what the score rests on. At MU-Glioma-Post the treatment course and dates made up
 a median of 44\% of the combined score, the largest single group, and the image inputs together 43\%
-(Section~\ref{sec:3.2}). Earlier studies also found that clinical data alone matched MRI alone in an external test of 20 patients
+(Section~\ref{sec:3.2}). Earlier studies also found that clinical and radiotherapy data alone did at least as well as MRI alone in an external test of 20 patients
 \citep{gomaa2025}, and that the interval between scans influenced a model built on the RANO rules at LUMIERE
 \citep{tarek2026}. A clinician
 already knows when a scan was taken. PRISM shows how much of its score that knowledge supplies and how much the images
@@ -997,9 +995,9 @@ UCSF-ALPTDG comes from and on scans from the University of Missouri \citep{dever
 been trained on scans of UCSF-ALPTDG and MU-Glioma-Post patients; it learned outlines only, with no progression label. LUMIERE records no radiotherapy dates, and at UCSF-ALPTDG the time after radiotherapy had to be estimated from its
 start date. No cohort
 included perfusion or diffusion imaging, which help separate progression from treatment effects in other studies
-\citep{taylor2022}. Future work includes a reader study in which neuroradiologists judge the reports against the
-scans, further cohorts such as Burdenko \citep{zolotova2023burdenko} and UCSD-PTGBM \citep{gagnon2026} to fill the
-small groups of scans, and a wider test of the report checks.
+\citep{taylor2022}. Each of these limits points to a next step: neuroradiologists reading PRISM's reports beside the scans,
+cohorts such as Burdenko \citep{zolotova2023burdenko} and UCSD-PTGBM \citep{gagnon2026} for the groups that now hold
+few scans, and planted errors of more kinds for the checker and verifier.
 
 \subsection*{Conclusion and Future Work}
 
