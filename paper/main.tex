@@ -160,7 +160,7 @@ and writes a report whose numbers are checked against a record.
 \item PRISM provides an evaluation of what each score adds to what the clinician already knows. We compare each score with a reference
 model based on the time since radiotherapy, the enhancing tumour volume and its change since the previous scan. We also measure the contribution of each
 group of inputs to the score, as its share of each scan's score and as the fall in AUC when it is left out. At MU-Glioma-Post, the combined model reached an AUC of 0.82 in repeated cross validation. A radiomics model
-published on this cohort reported 0.80 on one held-out set of 30 patients \citep{christodoulou2026}. On that same
+published on this cohort reported 0.80 on one held-out set of 30 patients \citep{christodoulou2026,christodoulou2026code}. On that same
 held-out set, PRISM reached 0.85, and the published model, rerun with its authors' code on our label, 0.59. Because
 one small held-out set gives an unstable AUC, we also repeated this design on 100 random held-out sets, where PRISM averaged 0.84 and reached up to 1.00.
 \item External validation is performed without retraining. We fitted the models once, on 181 scans from 92 patients in
@@ -379,7 +379,7 @@ Imaging model & 22 measurements of the segmented tumour (27 with the supplied ma
 Combined model & Inputs of the clinical-history and imaging models & Yes \\
 Reduced combined model & Reduced clinical-history inputs; whether there was a previous scan, and the interval since it; the 22 measurements (with the supplied masks, log volumes of the enhancing tumour, necrosis with cavity, and FLAIR hyperintensity, and the change in each since the previous scan) & Yes \\
 \addlinespace
-Published radiomics model & 256 of 4,892 radiomic features of the current scan, selected within training (the authors' code \citep{christodoulou2026code}) & No \\
+Published radiomics model & 256 of 4,892 radiomic features of the current scan, selected within training (the authors' code, \citealp{christodoulou2026code}) & No \\
 Time-and-enhancement model & Treatment phase (before or during radiotherapy, within 12 weeks after its end, or later; externally the 12-week flag and whether a previous scan exists); log enhancing volume and its change since the previous scan & Yes \\
 Timing alone & Days since the end of radiotherapy, or visit number, used directly; or a ridge model on these, days since diagnosis and the 12-week flag; externally, days since surgery (LUMIERE) or since the start of radiotherapy (UCSF-ALPTDG), and the interval since the previous scan & Yes \\
 Enhancing volume alone & Log enhancing tumour volume, used directly & No \\
@@ -685,7 +685,7 @@ Held-out set of the radiomics study (30 MU patients; 13 grade 4 evaluated here) 
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:lit} sets PRISM beside earlier models (exploratory). On the held-out set of the published radiomics study \citep{christodoulou2026}, PRISM's combined model reached an
+Table~\ref{tab:lit} sets PRISM beside earlier models (exploratory). On the held-out set of the published radiomics study \citep{christodoulou2026,christodoulou2026code}, PRISM's combined model reached an
 AUC of 0.85 on the set's 13 grade 4 patients (29 evaluation scans). That study reported 0.80 for its own model with its
 own label; rerun with its authors' code on PRISM's label and the supplied masks, the same model reached 0.59. Because
 an AUC from so few patients depends on which patients are drawn, we repeated this design on 100 random held-out sets
