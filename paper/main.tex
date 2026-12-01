@@ -237,11 +237,10 @@ recorded by each dataset.
 \centering
 \figslot{fig1a.pdf}{0.40\textheight}{One MU patient's follow-up on real scans.}
 \vspace{-10mm}
-\caption{One MU-Glioma-Post patient's scans after radiotherapy, by
-weeks after its end, with the enhancing tumour outlined by PRISM's segmenter (solid orange) and by the supplied mask (dashed blue);
-volumes are the segmenter's, with the supplied mask's in brackets. Scans followed by at least 120 days without
-progression are labelled no progression, and the first scan on or after documented progression, at 40.9 weeks, is the
-progression scan.}
+\caption{One MU-Glioma-Post patient's scans after radiotherapy, by weeks after its end, with the enhancing tumour
+outlined by PRISM's segmenter (solid orange) and by the supplied mask (dashed blue); volumes are the segmenter's,
+with the supplied mask's in brackets. The progression scan, at 40.9 weeks, is the first on or after documented
+progression.}
 \label{fig:patient}
 \end{figure}
 
@@ -265,22 +264,6 @@ Scan without progression & Followed by at least 120 days without progression & S
 \end{tabularx}
 \end{table}
 
-\begin{figure}[!tbp]
-\centering
-\figslot{fig1c.pdf}{0.62\textheight}{The method in six stages.}
-\vspace{-10mm}
-\caption{\textbf{The workflow of PRISM.} PRISM at one follow-up scan, in six stages. (1) Segmentation: PRISM's
-segmenter outlines the tumour on the four MRI sequences of the current and previous scans.
-(2) Measurements: 22 measurements of the segmented tumour, and the clinical-history inputs
-as of the scan day. (3) Models: three ridge logistic regressions give the imaging,
-clinical-history and combined scores. (4) Evidence: an 80\% conformal set for each score, a statement of whether the
-imaging and clinical-history scores lie on the same side of their cohort medians, and a reliability card of the
-results measured on labelled scans in the same time window and state of the enhancing tumour.
-(5) Record: every value is stored under a fixed key with its source. (6) Report and checks: a local language model
-writes the report from the record, and a rule-based checker and verifier accept or reject it.}
-\label{fig:stages}
-\end{figure}
-
 The task was to distinguish the scan at which progression was documented from scans without progression
 (Figure~\ref{fig:patient}). Each cohort
 records progression differently, so the label follows each cohort's own data (Table~\ref{tab:eval}). At
@@ -294,15 +277,11 @@ LUMIERE gives an expert rating for almost every scan (616 of its 638 study dates
 \figslot{fig_cohorts.pdf}{0.50\textheight}{For MU, LUMIERE and UCSF, the time of each evaluation scan and the interval
 since the previous scan, by label.}
 \vspace{-10mm}
-\caption{\textbf{Scan timing by cohort and outcome.} One panel per cohort, headed by its evaluation scans,
-patients and share of progression scans. Left, the time of each scan, split by label: at MU-Glioma-Post in weeks
-after the end of radiotherapy, with the first 12 weeks shaded; at LUMIERE, which records no radiotherapy dates, in
-weeks after surgery; and at UCSF-ALPTDG, which records no end of radiotherapy, in weeks after the first surgery.
-Right, weeks since the patient's previous scan. Each column shares one axis across cohorts; scans beyond it are drawn
-at the edge and counted. Each point is one scan (filled, progression; open, no progression), and the vertical bar
-marks the median. MU shows the 146 scans taken after radiotherapy had started, and UCSF the second scan of each evaluated grade 4 patient.
-The left column omits the three MU scans taken before the end of radiotherapy and one UCSF scan with no surgery date.
-Intervals are from the supplied masks' records.}
+\caption{\textbf{Scan timing by cohort and outcome.} Left, the time of each evaluation scan: at MU-Glioma-Post in
+weeks after the end of radiotherapy (first 12 weeks shaded); at LUMIERE and UCSF-ALPTDG, which record no end of
+radiotherapy, in weeks after surgery. Right, weeks since the previous scan. Filled points, progression; open, no
+progression; bar, median. Scans beyond an axis are drawn at its edge and counted. The left column omits three MU
+scans taken before the end of radiotherapy and one UCSF scan with no surgery date.}
 \label{fig:cohorts}
 \end{figure}
 
@@ -313,12 +292,24 @@ from 69 patients at UCSF-ALPTDG (Figure~\ref{fig:cohorts}). The 120-day rule lea
 We therefore also evaluated PRISM's three models at MU-Glioma-Post with all scans before progression counted as scans without
 progression.
 
+\begin{figure}[!tbp]
+\centering
+\figslot{fig1c.pdf}{0.62\textheight}{The method in six stages.}
+\vspace{-10mm}
+\caption{\textbf{The workflow of PRISM.} PRISM at one follow-up scan, in six stages. (1) Segmentation: PRISM's
+segmenter outlines the tumour on the current and previous scans. (2) Measurements: 22 tumour measurements and the
+clinical-history inputs. (3) Models: the imaging, clinical-history and combined scores. (4) Evidence: conformal
+sets, the agreement statement and the reliability card. (5) Record: every value with its source. (6) Report and
+checks: a local language model writes the report, which a checker and a verifier test.}
+\label{fig:stages}
+\end{figure}
+
+\clearpage
+
 \subsection{PRISM}\label{sec:2.2}
 
 % Sources: SYSTEM_PLAN.md section 1; scripts/fig1_prism.py (panel c).
 As shown in Figure~\ref{fig:stages}, PRISM processes each scan in six stages, including segmentation, measurements, models, evidence, record, and report and checks.
-
-% Sources: OUTLINE.md (Fig 1); SYSTEM_PLAN.md section 1.
 
 \begin{figure}[H]
 \centering
@@ -329,6 +320,8 @@ trained with five-fold cross-validation \citep{ferreira2024}, shown on the progr
 Figure~\ref{fig:patient}.}
 \label{fig:segmenter}
 \end{figure}
+
+% Sources: OUTLINE.md (Fig 1); SYSTEM_PLAN.md section 1.
 
 % Sources: DETECTION_TASK.md (Plan, B1); UCSF_IMAGING.md; NUMBERS.md 2.1; SEGMENTER_STAGE.md section 2;
 % SEGMENTER_BRATS24_PLAN.md; prism/features/reseg.py, reseg_brats24.py, measurements.py; ucsf_imaging.model_inputs;
@@ -622,14 +615,12 @@ every report passed the checker.
 \centering
 \figslot{fig2_performance.pdf}{0.62\textheight}{One row per cohort: ROC curves, AUC of each score, and the gain of each PRISM model over the time-and-enhancement model.}
 \vspace{-4mm}
-\caption{\textbf{Performance at the development centre and at two external centres.} (a)--(c) Left, ROC curves of
-PRISM's three models and the time-and-enhancement model (dashed) for detecting the scan at which progression was
-documented, with 95\% bands from bootstrap samples of patients; at MU the curves are averaged over the five repeats of
-cross validation. Middle, the AUC with 95\% CI for the same scores, the combined model on the supplied masks
-(reference), log enhancing volume alone and, at MU, the published radiomics model run with its authors' code on
-the supplied masks with PRISM's label and folds. Right, the gain of each model over the time-and-enhancement model with its paired 95\% CI.
-\textdagger\ UCSF-ALPTDG records no end of radiotherapy, so there the time-and-enhancement model (open square) uses an
-estimated window. At LUMIERE, enhancing volume alone uses the 171 scans with a segmented volume. The dashed grey line marks chance.}
+\caption{\textbf{Performance at the development centre and at two external centres.} (a)--(c) Left, ROC curves
+of PRISM's three models and the time-and-enhancement model (dashed), with 95\% bands; at MU the curves are averaged
+over the five repeats of cross validation. Middle, AUCs with 95\% CIs, including the combined model on the supplied
+masks, log enhancing volume alone and, at MU, the published radiomics model. Right, each model's gain over the
+time-and-enhancement model with its paired 95\% CI. \textdagger\ At UCSF-ALPTDG the time-and-enhancement model (open
+square) uses an estimated window. The dashed grey line marks chance.}
 \label{fig:2}
 \end{figure}
 
@@ -664,8 +655,7 @@ masks. On the supplied masks it reached 0.58 (0.50--0.66), below the imaging mod
 \caption[PRISM beside earlier models]{\textbf{PRISM beside earlier models.} AUC of PRISM's combined model (PRISM's
 segmenter) by how it was fitted, beside the pooled AUCs of a meta-analysis of models separating true progression from pseudoprogression in
 glioblastoma (seven external test cohorts) \citep{zhang2026meta} and
-the published radiomics model on MU-Glioma-Post \citep{christodoulou2026}. 95\% CIs from 2,000 bootstrap samples of
-patients. The radiomics study used its own label; the rerun uses PRISM's label and the supplied masks. Exploratory.}
+the published radiomics model on MU-Glioma-Post \citep{christodoulou2026}. Intervals are 95\% CIs. The radiomics study used its own label; the rerun uses PRISM's label and the supplied masks. Exploratory.}
 \label{tab:lit}
 \footnotesize
 \zebrarows
@@ -725,10 +715,9 @@ ranking scans by a shorter interval reached 0.72.
 \figslot{fig3_contributions.pdf}{0.42\textheight}{For each of PRISM's three models at MU, each input group's share of
 the score and the fall in AUC when the group is left out.}
 \vspace{-10mm}
-\caption{PRISM's three models at MU-Glioma-Post. (a) Each group's share of a scan's score, the mean size over the repeats of the group's part of
-the linear score, divided by the sum of these means over all groups; median and IQR over scans. (b) The
-fall in AUC when the group is left out and the model refitted in the same folds, with paired 95\% CIs from 2,000
-bootstrap samples of patients. Each model shows only the groups it uses.}
+\caption{PRISM's three models at MU-Glioma-Post. (a) Each group's share of a scan's score, median and IQR over
+scans. (b) The fall in AUC when the group is left out, with paired 95\% CIs. Each model shows only the groups it
+uses.}
 \label{fig:3}
 \end{figure}
 
@@ -750,8 +739,8 @@ treatment course and dates lowered the AUC by 0.24 (0.13--0.35), and leaving out
 \centering
 \caption[Segmenters against the supplied masks]{\textbf{Segmenters against the supplied masks.} Median Dice [IQR] of each
 segmenter's enhancing tumour (ET) and whole tumour (WT) against the supplied masks, over every scan with a defined
-Dice, and the paired AUC difference of each score, segmenter minus supplied masks, with 95\% CIs from 2,000
-bootstrap samples of patients. The combined model is the reduced combined model at every centre. Swin UNETR supplies
+Dice, and the paired AUC difference of each score, segmenter minus supplied masks, with 95\% CIs. The
+combined model is the reduced combined model at every centre. Swin UNETR supplies
 22 measurements (no cavity), and the BraTS 2024 model all 27 in this comparison. At LUMIERE the supplied masks have no separate cavity, and
 at UCSF-ALPTDG the time-and-enhancement model uses the approximated window. BraTS 2024 Dice is over the scans it was run on (every scan of the evaluated patients).}
 \label{tab:seg}
@@ -813,11 +802,10 @@ progression. At MU, later scans with increased enhancement were covered at 70\% 
 \figslot{fig4_group_conformal.pdf}{0.50\textheight}{Coverage of the combined score's 80\% sets by group, ordinary
 and group-conditional, MU, LUMIERE and UCSF.}
 \vspace{-10mm}
-\caption{\textbf{Coverage within groups of comparable scans.} Coverage of the combined score's 80\% conformal sets,
-overall, by outcome and in each group of time window and enhancement state that holds at least 9 evaluation scans, for
-the ordinary and the group-conditional sets. The dashed line marks the nominal 80\%. LUMIERE
-records no radiotherapy dates, so its groups differ by enhancement state only; at UCSF the window assumes a six week
-course. 95\% CIs from 2,000 bootstrap samples of patients.}
+\caption{\textbf{Coverage within groups of comparable scans.} Coverage of the combined score's 80\% conformal
+sets, ordinary and group-conditional, overall, by outcome and in each group of time window and enhancement state
+with at least 9 evaluation scans, with 95\% CIs. The dashed line marks 80\%. LUMIERE's groups differ by enhancement
+state only.}
 \label{fig:4}
 \end{figure}
 
@@ -834,17 +822,14 @@ group, later scans without increased enhancement (64\% with both kinds of set).
 \figslot{fig_case_strips.pdf}{0.85\textheight}{Four MU patients, scan by scan: T1c slices, weeks after radiotherapy,
 the three scores, the 80\% set and the agreement statement.}
 \vspace{-8mm}
-\caption{\textbf{Four patients' follow-up as PRISM records it.} Each strip is one MU-Glioma-Post patient. It shows the
-same axial T1c slice at each evaluation scan (the slice with most enhancing tumour over the patient's scans, chosen on the supplied masks; without
-enhancement, most lesion), with the enhancing tumour outlined by PRISM's segmenter (solid orange) and the supplied mask
-(dashed blue) and an arrow at the lesion. It also gives the weeks after the end of radiotherapy and between scans. Under
-each scan are the clinical-history, imaging and combined scores (shade follows the score), the combined score's 80\%
-conformal set and whether the clinical-history and imaging models fall on the same side of
-their cohort medians. Scores are out of fold, from the first of the five repeats of cross validation, and rank scans;
-they are not probabilities for the patient. Among grade 4 patients with at least three evaluation scans, each strip
-shows the first patient in identifier order who (a) progressed with the models agreeing at every scan, (b) did not
-progress with the models agreeing at every scan, (c) progressed with the models disagreeing at the progression scan,
-and (d) did not progress with the models disagreeing at one scan or more.}
+\caption{\textbf{Four patients' follow-up as PRISM records it.} Each strip is one MU-Glioma-Post patient: the
+same axial T1c slice (most enhancing tumour) at each evaluation scan, with the enhancing tumour outlined by PRISM's
+segmenter (solid orange) and the supplied mask (dashed blue), and the weeks after radiotherapy and between scans.
+Under each scan are the three scores (shade follows the score), the combined score's 80\% conformal set and whether
+the two models agree. Scores are out of fold, from the first repeat of cross validation. Among grade 4 patients with
+at least three evaluation scans, each strip is the first in identifier order who (a) progressed or (b) did not, with
+the models agreeing at every scan; (c) progressed with the models disagreeing at the progression scan; or (d) did not
+progress with the models disagreeing at one scan or more.}
 \label{fig:cases}
 \end{figure}
 
@@ -854,13 +839,9 @@ and (d) did not progress with the models disagreeing at one scan or more.}
 \centering
 \figslot{fig5_report.pdf}{0.92\textheight}{One report PRISM wrote for a held-out scan.}
 \vspace{-8mm}
-\caption{\textbf{The report PRISM writes.} The report for the progression scan of the patient in strip (a) of
-Figure~\ref{fig:cases}, written for a patient not used to develop the prompt and accepted by the checker. Like the BT-RADS follow-up template \citep{btradsweb}, the page starts from the history and timing. It shows, in
-order: the scan's timing and the flags raised; the attached
-segmentation slices and the volumes; the two models' scores against their cohort medians, then the combined score,
-with their conformal sets; the reliability card; the language model's sentences verbatim; and the fixed limitations.
-Every value comes from the scan's record.
-BT-RADS denotes the Brain Tumor Reporting and Data System.}
+\caption{\textbf{The report PRISM writes.} The report for the progression scan of patient (a) in
+Figure~\ref{fig:cases}, who was not used to develop the prompt; the checker accepted it. Every value comes from the
+scan's record.}
 \label{fig:5}
 \end{figure}
 
@@ -917,10 +898,11 @@ Correct paraphrase (control) & 0, 0 (104) & & \\
 \centering
 \figslot{fig_llm_checker.pdf}{0.25\textheight}{Reports passing the checker for seven local language models.}
 \vspace{-10mm}
-\caption{\textbf{Reports passing the checker, by local language model.} The number of the 406 evaluation reports at MU, LUMIERE and UCSF-ALPTDG (supplied masks, earlier prompt) that
-passed the checker for each of seven local language models given the same prompt with no per-model tuning (Qwen3.5 2B, 4B and 9B \citep{qwen2026b}, Gemma-4 E4B and 31B \citep{gemma2026}, Qwen3.8-27B used in PRISM
-\citep{qwen2026}, and Qwen3.5-35B-A3B \citep{qwen2026b}). Dark bars show
-models for which at least 95\% passed in every cohort; the size of each model's weights is in the second column.}
+\caption{\textbf{Reports passing the checker, by local language model.} Of the 406 evaluation reports at the
+three centres (supplied masks, earlier prompt), the number that passed the checker for each of seven local language
+models given the same prompt: Qwen3.5 2B, 4B, 9B and 35B-A3B \citep{qwen2026b}, Gemma-4 E4B and 31B
+\citep{gemma2026}, and Qwen3.8-27B, used in PRISM \citep{qwen2026}. Dark bars, at least 95\% passed in every cohort;
+the second column gives the size of each model's weights.}
 \label{fig:llm}
 \end{figure}
 
@@ -1002,8 +984,7 @@ included perfusion or diffusion imaging, which help separate progression from tr
 We presented PRISM, a system for glioma follow-up MRI that runs on one local computer, keeps an imaging score and a
 clinical-history score side by side with a conformal set for each, and writes a report whose every number is checked
 against the scan's record. With its BraTS 2024 post-treatment segmenter, it reached an AUC of 0.82 at its
-development centre and, without retraining, 0.79 and 0.81 at two other centres, close to earlier models tested at
-another institution. Its combined score rested in near-equal parts on the treatment dates and on the images. Future
+development centre and, without retraining, 0.79 and 0.81 at two other centres, close to earlier models. Its combined score rested in near-equal parts on the treatment dates and on the images. Future
 work includes a reader study in which neuroradiologists judge the reports against the scans, more diverse scans from
 further cohorts to expand and improve the system and to fill its small groups of scans, and a wider test of the
 report checks.
