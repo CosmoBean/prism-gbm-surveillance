@@ -389,7 +389,9 @@ enter from the diagnosis date.
 \paragraph*{Models (Stage 3).} The imaging, clinical-history and combined models are ridge logistic regressions \citep{lecessie1992} on the
 inputs listed in Table~\ref{tab:models}. Logistic regression turns a weighted sum of the inputs into a probability of
 progression. The ridge (L2) penalty pulls the weights towards zero. This keeps them stable when there are many
-correlated inputs and few patients.
+correlated inputs and few patients. We chose this simple model because its score is a weighted sum that can be
+split into the part each group of inputs contributes (Section~\ref{sec:3.2}), which suits a system meant to show
+what each score rests on.
 
 Each model is fitted with scikit-learn \citep{pedregosa2011}. Each missing input is set to its training median,
 with an extra input marking that it was missing, and every input is standardised. The inverse penalty strength $C$ is
@@ -421,6 +423,8 @@ receives every outcome to which the model gave enough probability,
 \begin{equation}
 C(\hat p) = \{\, y \in \{0, 1\} : 1 - \hat p(y) \le \hat q \,\}.
 \end{equation}
+The sets do not require the scores to be well calibrated; the calibration of the probabilities is reported
+separately (Section~\ref{sec:2.3}).
 
 Each of the three models was refitted on 70\% of its training patients and calibrated on the other 30\%,
 so that no calibration patient was used for fitting. At MU this was done inside each training fold of the cross
@@ -734,6 +738,12 @@ treatment course and dates lowered the AUC by 0.24 (0.13--0.35), and leaving out
 
 \subsection{Effect of segmentation}\label{sec:3.3}
 
+In short, PRISM's own segmenter gave results close to those on the supplied masks. The question is whether replacing
+the supplied masks lowers a score's AUC, which a paired difference with its CI below zero would show
+(Section~\ref{sec:2.3}). With PRISM's 22 measurements, none of the differences reported below was such a loss.
+Losses appeared only at MU, in the two comparisons that follow it: with all 27 measurements for the
+time-and-enhancement model, and with Swin UNETR for the imaging model.
+
 % Sources: SEGMENTER_STAGE.md P1 and P2 (s1_p1.csv, s1_p2_dice.csv); SEGMENTER_BRATS24_PLAN.md.
 \begin{table}[H]
 \centering
@@ -848,7 +858,9 @@ scan's record.}
 % Sources: outputs/results/analyses/system_brats24_22/selective.csv, tiers.csv; reliability_card_brats24_22.
 The combined score ranked MU scans less well when the clinical-history and imaging models disagreed, with an AUC of
 0.61 against 0.89 when they agreed. At LUMIERE the pattern was the same (0.75 against 0.84), but the interval of the difference
-included zero. At UCSF-ALPTDG there was no clear difference (0.83 against 0.82).
+included zero. At UCSF-ALPTDG there was no clear difference (0.83 against 0.82). Disagreement marks scans on which the treatment
+course and the images point in opposite directions, so the combined score should be trusted less there; the
+difference was clear at MU but not confirmed at the external centres.
 
 Figure~\ref{fig:cases} shows four MU patients scan by scan. The reliability card had enough comparable earlier scans to report the models' results (its tested tier) for 35\%
 of scans at MU, 94\% at LUMIERE and none at UCSF-ALPTDG. At MU, no group in the first 12 weeks after radiotherapy held
